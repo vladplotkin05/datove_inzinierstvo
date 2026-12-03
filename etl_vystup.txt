@@ -1,0 +1,71 @@
+BEGIN
+SET
+SELECT 1
+INSERT 0 0
+SELECT 3
+INSERT 0 2192
+INSERT 0 24
+INSERT 0 1
+INSERT 0 1
+INSERT 0 0
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 95
+INSERT 0 38
+INSERT 0 3
+SELECT 41
+SELECT 26008
+SELECT 6534
+INSERT 0 0
+INSERT 0 0
+ALTER TABLE
+UPDATE 26008
+INSERT 0 38
+UPDATE 21
+INSERT 0 15
+INSERT 0 4927
+INSERT 0 1
+INSERT 0 287
+INSERT 0 1
+INSERT 0 0
+INSERT 0 10
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+INSERT 0 0
+UPDATE 3
+INSERT 0 1
+COMMIT
+VACUUM
+ANALYZE
+ run_id |     trvanie     |                  pocty                  
+--------+-----------------+-----------------------------------------
+      3 | 00:00:36.646311 | {                                      +
+        |                 |     "dim_route": 384,                  +
+        |                 |     "dim_source": 23,                  +
+        |                 |     "dim_airline": 42,                 +
+        |                 |     "dim_airport": 315,                +
+        |                 |     "dim_theater": 5,                  +
+        |                 |     "dim_event_type": 10,              +
+        |                 |     "dim_performance": 1776,           +
+        |                 |     "dim_flight_offer": 4927,          +
+        |                 |     "fact_flight_sale": 111181,        +
+        |                 |     "dim_seat_category": 23,           +
+        |                 |     "fact_flight_price": 324445,       +
+        |                 |     "fact_lake_message": 601057,       +
+        |                 |     "fact_stream_event": 422037,       +
+        |                 |     "fact_theater_sale": 5344,         +
+        |                 |     "stg_lake_flight_rows": 26008,     +
+        |                 |     "stg_lake_theater_rows": 6534,     +
+        |                 |     "fact_market_flight_obs": 7850736, +
+        |                 |     "fact_market_theater_obs": 55717,  +
+        |                 |     "fact_theater_availability": 129416+
+        |                 | }
+(1 row)
+

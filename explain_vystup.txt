@@ -1,0 +1,126 @@
+                                 version                                 
+-------------------------------------------------------------------------
+ PostgreSQL 19.0 on x86_64-windows, compiled by msvc-19.44.35230, 64-bit
+(1 row)
+
+ riadkov_faktu | riadkov_source | velkost_tabulky | velkost_kryc_indexu | work_mem | paralelni_workeri 
+---------------+----------------+-----------------+---------------------+----------+-------------------
+        324445 |         206202 | 43 MB           | 6048 kB             | 4MB      | 2
+(1 row)
+
+BEGIN
+SET
+SET
+SET
+                                                                                                                                                                 QUERY PLAN                                                                                                                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ WindowAgg  (cost=10993.24..11281.79 rows=9619 width=221) (actual time=348.411..350.712 rows=84.00 loops=1)
+   Window: w1 AS (PARTITION BY agg.trasa ORDER BY agg.predstih)
+   Storage: Memory  Maximum Storage: 17kB
+   Buffers: shared hit=4419 read=1109, temp read=1307 written=1310
+   ->  Sort  (cost=10993.22..11017.27 rows=9619 width=189) (actual time=348.390..350.625 rows=84.00 loops=1)
+         Sort Key: agg.trasa, agg.predstih
+         Sort Method: quicksort  Memory: 32kB
+         Buffers: shared hit=4419 read=1109, temp read=1307 written=1310
+         ->  Subquery Scan on agg  (cost=8707.51..10356.85 rows=9619 width=189) (actual time=142.897..350.406 rows=84.00 loops=1)
+               Buffers: shared hit=4419 read=1109, temp read=1307 written=1310
+               ->  GroupAggregate  (cost=8707.51..10356.85 rows=9619 width=189) (actual time=142.896..350.350 rows=84.00 loops=1)
+                     Group Key: ao.city, r.route_code, (CASE WHEN (f.days_to_departure >= 60) THEN '1) 60+ dní'::text WHEN (f.days_to_departure >= 30) THEN '2) 30–59 dní'::text WHEN (f.days_to_departure >= 14) THEN '3) 14–29 dní'::text WHEN (f.days_to_departure >= 7) THEN '4) 7–13 dní'::text ELSE '5) 0–6 dní'::text END)
+                     Buffers: shared hit=4419 read=1109, temp read=1307 written=1310
+                     ->  Gather Merge  (cost=8707.51..9827.80 rows=9619 width=59) (actual time=138.169..219.337 rows=206202.00 loops=1)
+                           Workers Planned: 2
+                           Workers Launched: 2
+                           Buffers: shared hit=4412 read=1109, temp read=1307 written=1310
+                           ->  Sort  (cost=7707.49..7717.51 rows=4008 width=59) (actual time=98.740..115.443 rows=68734.00 loops=3)
+                                 Sort Key: ao.city, r.route_code, (CASE WHEN (f.days_to_departure >= 60) THEN '1) 60+ dní'::text WHEN (f.days_to_departure >= 30) THEN '2) 30–59 dní'::text WHEN (f.days_to_departure >= 14) THEN '3) 14–29 dní'::text WHEN (f.days_to_departure >= 7) THEN '4) 7–13 dní'::text ELSE '5) 0–6 dní'::text END)
+                                 Sort Method: external merge  Disk: 4904kB
+                                 Buffers: shared hit=4412 read=1109, temp read=1307 written=1310
+                                 Worker 0:  Sort Method: external merge  Disk: 2912kB
+                                 Worker 1:  Sort Method: external merge  Disk: 2640kB
+                                 ->  Hash Join  (cost=19.15..7467.63 rows=4008 width=59) (actual time=0.244..39.523 rows=68734.00 loops=3)
+                                       Hash Cond: (r.origin_airport_key = ao.airport_key)
+                                       Buffers: shared hit=4396 read=1109
+                                       ->  Hash Join  (cost=8.06..7405.80 rows=4008 width=27) (actual time=0.127..27.582 rows=68734.00 loops=3)
+                                             Hash Cond: (f.route_key = r.route_key)
+                                             Buffers: shared hit=4384 read=1109
+                                             ->  Parallel Seq Scan on fact_flight_price f  (cost=0.00..7170.82 rows=85500 width=14) (actual time=0.045..16.446 rows=68734.00 loops=3)
+                                                   Filter: ((price_eur IS NOT NULL) AND (price_kind = 'source'::text))
+                                                   Rows Removed by Filter: 39414
+                                                   Buffers: shared hit=4372 read=1109
+                                             ->  Hash  (cost=7.84..7.84 rows=18 width=21) (actual time=0.069..0.070 rows=18.00 loops=3)
+                                                   Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                                   Buffers: shared hit=12
+                                                   ->  Seq Scan on dim_route r  (cost=0.00..7.84 rows=18 width=21) (actual time=0.056..0.062 rows=18.00 loops=3)
+                                                         Filter: is_to_krakow
+                                                         Rows Removed by Filter: 366
+                                                         Buffers: shared hit=12
+                                       ->  Hash  (cost=7.15..7.15 rows=315 width=12) (actual time=0.108..0.109 rows=315.00 loops=3)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 20kB
+                                             Buffers: shared hit=12
+                                             ->  Seq Scan on dim_airport ao  (cost=0.00..7.15 rows=315 width=12) (actual time=0.044..0.075 rows=315.00 loops=3)
+                                                   Buffers: shared hit=12
+ Settings: enable_indexonlyscan = 'off', enable_indexscan = 'off', enable_bitmapscan = 'off'
+ Planning:
+   Buffers: shared hit=233
+ Planning Time: 1.365 ms
+ Execution Time: 351.963 ms
+(50 rows)
+
+ROLLBACK
+BEGIN
+SET
+                                                                                                              QUERY PLAN                                                                                                               
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ WindowAgg  (cost=7839.32..7902.48 rows=2106 width=225) (actual time=193.223..193.302 rows=84.00 loops=1)
+   Window: w1 AS (PARTITION BY r.route_code ORDER BY (CASE WHEN (f.days_to_departure >= 60) THEN 1 WHEN (f.days_to_departure >= 30) THEN 2 WHEN (f.days_to_departure >= 14) THEN 3 WHEN (f.days_to_departure >= 7) THEN 4 ELSE 5 END))
+   Storage: Memory  Maximum Storage: 17kB
+   Buffers: shared hit=847
+   ->  Sort  (cost=7839.30..7844.56 rows=2106 width=161) (actual time=193.204..193.211 rows=84.00 loops=1)
+         Sort Key: r.route_code, (CASE WHEN (f.days_to_departure >= 60) THEN 1 WHEN (f.days_to_departure >= 30) THEN 2 WHEN (f.days_to_departure >= 14) THEN 3 WHEN (f.days_to_departure >= 7) THEN 4 ELSE 5 END)
+         Sort Method: quicksort  Memory: 31kB
+         Buffers: shared hit=847
+         ->  Hash Join  (cost=430.61..7723.04 rows=2106 width=161) (actual time=11.516..193.128 rows=84.00 loops=1)
+               Hash Cond: (f.route_key = r.route_key)
+               Buffers: shared hit=847
+               ->  GroupAggregate  (cost=405.86..7648.28 rows=2106 width=144) (actual time=11.289..192.800 rows=84.00 loops=1)
+                     Group Key: f.route_key, (CASE WHEN (f.days_to_departure >= 60) THEN 1 WHEN (f.days_to_departure >= 30) THEN 2 WHEN (f.days_to_departure >= 14) THEN 3 WHEN (f.days_to_departure >= 7) THEN 4 ELSE 5 END)
+                     Buffers: shared hit=839
+                     ->  Incremental Sort  (cost=405.86..7387.45 rows=9619 width=14) (actual time=7.391..82.535 rows=206202.00 loops=1)
+                           Sort Key: f.route_key, (CASE WHEN (f.days_to_departure >= 60) THEN 1 WHEN (f.days_to_departure >= 30) THEN 2 WHEN (f.days_to_departure >= 14) THEN 3 WHEN (f.days_to_departure >= 7) THEN 4 ELSE 5 END)
+                           Presorted Key: f.route_key
+                           Full-sort Groups: 16  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+                           Pre-sorted Groups: 18  Sort Method: quicksort  Average Memory: 1447kB  Peak Memory: 1455kB
+                           Buffers: shared hit=839
+                           ->  Merge Join  (cost=2.28..6831.03 rows=9619 width=14) (actual time=0.045..44.722 rows=206202.00 loops=1)
+                                 Merge Cond: (f.route_key = dim_route.route_key)
+                                 Buffers: shared hit=839
+                                 ->  Index Only Scan using fact_flight_price_source_cov_idx on fact_flight_price f  (cost=0.42..6098.44 rows=205201 width=14) (actual time=0.022..19.612 rows=206202.00 loops=1)
+                                       Heap Fetches: 0
+                                       Index Searches: 1
+                                       Buffers: shared hit=754
+                                 ->  Index Scan using dim_route_pkey on dim_route  (cost=0.27..28.75 rows=18 width=4) (actual time=0.021..0.193 rows=18.00 loops=1)
+                                       Filter: is_to_krakow
+                                       Rows Removed by Filter: 339
+                                       Index Searches: 1
+                                       Buffers: shared hit=85
+               ->  Hash  (cost=19.95..19.95 rows=384 width=25) (actual time=0.220..0.223 rows=384.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 27kB
+                     Buffers: shared hit=8
+                     ->  Hash Join  (cost=11.09..19.95 rows=384 width=25) (actual time=0.098..0.177 rows=384.00 loops=1)
+                           Hash Cond: (r.origin_airport_key = ao.airport_key)
+                           Buffers: shared hit=8
+                           ->  Seq Scan on dim_route r  (cost=0.00..7.84 rows=384 width=21) (actual time=0.012..0.028 rows=384.00 loops=1)
+                                 Buffers: shared hit=4
+                           ->  Hash  (cost=7.15..7.15 rows=315 width=12) (actual time=0.078..0.079 rows=315.00 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 20kB
+                                 Buffers: shared hit=4
+                                 ->  Seq Scan on dim_airport ao  (cost=0.00..7.15 rows=315 width=12) (actual time=0.007..0.032 rows=315.00 loops=1)
+                                       Buffers: shared hit=4
+ Settings: work_mem = '32MB'
+ Planning:
+   Buffers: shared hit=12
+ Planning Time: 0.596 ms
+ Execution Time: 193.545 ms
+(50 rows)
+
+ROLLBACK

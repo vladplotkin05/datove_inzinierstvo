@@ -14,17 +14,19 @@ sources:
     topics_regex: '^krakow\..*'
     group_id: lake-self
 
-  # Tím 7 (verejné GET, bez prihlasovania): letenky cez SSE, divadlo cez REST.
+  # Tím 7 (verejné GET, bez prihlasovania, od 15. 10. 2026 vlastný server): letenky cez SSE, divadlo cez REST.
+  # Od 2. 11. 2026 ich API beží na Azure (HTTPS, dostupné aj mimo siete TUKE); limity: 10 požiadaviek
+  # za sekundu a 3 súbežné SSE spojenia z jednej IP, prosia o nesťahovanie celej histórie opakovane.
   # Popis ich rozhrania: docs/timy/team_7.md
   - team: team_7
     type: custom
     class: krakow_di.lake.adapters.team_7:Team7SseAdapter
-    url: https://university-data-api.artur-yevdokymov.workers.dev/api/stream?limit=100
+    url: https://warriors-of-tuke.germanywestcentral.cloudapp.azure.com/api/stream?limit=100
   - team: team_7
     type: custom
     class: krakow_di.lake.adapters.team_7:Team7RestAdapter
-    url: https://university-data-api.artur-yevdokymov.workers.dev/api/theatre
-    interval_seconds: 3600
+    url: https://warriors-of-tuke.germanywestcentral.cloudapp.azure.com/api/theatre
+    interval_seconds: 21600
     page_size: 1000
 
   # Tím 4: divadlo (Supabase REST, kľúč v hlavičke apikey) a letenky (FastAPI na Renderi).
@@ -51,6 +53,19 @@ sources:
     interval_seconds: 900
     endpoints:
       - url: https://d-tov-in-inierstvo.onrender.com/api/flights
+
+  # Tím 5: letenky v ich S3 data lake (Cloudflare R2), čítame nové JSON objekty. Kľúče patria do
+  # .env (TEAM5_R2_ACCESS_KEY_ID, TEAM5_R2_SECRET_ACCESS_KEY). Divadlo od nich chodí cez webhook
+  # (krakow_di/api/webhooks.py). Popis ich rozhrania: docs/timy/team_5.md
+  - team: team_5
+    type: custom
+    class: krakow_di.lake.adapters.team_5:Team5S3Adapter
+    endpoint_url: https://c608e03810a73013b48d96d9dabfb988.r2.cloudflarestorage.com
+    bucket: data-lake
+    prefix: bronze/domain=flights/
+    access_key: ${TEAM5_R2_ACCESS_KEY_ID:-}
+    secret_key: ${TEAM5_R2_SECRET_ACCESS_KEY:-}
+    interval_seconds: 1800
 
   # --- Ukážky pre cudzie tímy (zapnúť po doplnení ich rozhrania) -----------------------------
   # - team: team_03
